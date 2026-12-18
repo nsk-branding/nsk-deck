@@ -12,12 +12,9 @@
     <style>
         :root {
             --nsk-gold: #d4af37;
-            --nsk-gold-soft: rgba(212, 175, 55, 0.35);
+            --nsk-gold-soft: rgba(212, 175, 55, 0.45);
             --nsk-ink: #f8f5ee;
-            --nsk-muted: rgba(248, 245, 238, 0.84);
-            --nsk-glass: rgba(12, 12, 14, 0.56);
-            --nsk-glass-strong: rgba(14, 13, 16, 0.72);
-            --nsk-glass-border: rgba(255, 255, 255, 0.14);
+            --nsk-muted: rgba(248, 245, 238, 0.85);
             --nsk-radius: 18px;
             --nsk-ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -29,10 +26,24 @@
         }
 
         html,
+        body,
+        .nsk-app,
+        .nsk-deck,
+        .nsk-card,
+        .nsk-card__btn,
+        .nsk-detail,
+        .nsk-detail__media,
+        .nsk-detail__body {
+            background: transparent !important;
+            background-color: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        html,
         body {
             margin: 0;
             padding: 0;
-            background: transparent;
             color: var(--nsk-ink);
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -42,8 +53,8 @@
         ::view-transition-group(root),
         ::view-transition-old(root),
         ::view-transition-new(root) {
-            background: transparent;
-            animation: none;
+            background: transparent !important;
+            animation: none !important;
         }
 
         .nsk-app {
@@ -52,10 +63,6 @@
             display: grid;
             place-items: center;
             padding: clamp(12px, 3vw, 32px);
-            background:
-                radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.12), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(255, 255, 255, 0.05), transparent 50%),
-                rgba(8, 8, 10, 0.35);
         }
 
         .nsk-deck {
@@ -68,8 +75,9 @@
             perspective: 1200px;
         }
 
-        .nsk-deck[hidden] {
-            display: none;
+        .nsk-deck[hidden],
+        .nsk-deck.is-blank .nsk-card {
+            display: none !important;
         }
 
         .nsk-card {
@@ -78,22 +86,19 @@
             inset: 0;
             border-radius: var(--nsk-radius);
             overflow: hidden;
-            border: 1px solid var(--nsk-gold-soft);
-            background: var(--nsk-glass);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            border: none;
             transform-origin: 70% 90%;
             backface-visibility: hidden;
-            will-change: transform, opacity;
+            will-change: transform, opacity, filter;
+            filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.58));
         }
 
         .nsk-card[data-depth="0"] {
             display: block;
             z-index: 4;
             opacity: 1;
-            border-color: var(--nsk-gold);
             transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-            box-shadow: 0 24px 52px rgba(0, 0, 0, 0.45);
+            filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.62));
         }
 
         .nsk-card.is-shuffling-out {
@@ -107,16 +112,19 @@
             0% {
                 transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
                 opacity: 1;
+                filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.62));
             }
 
             65% {
                 transform: translate3d(115%, -8%, 0) rotate(14deg) scale(0.96);
                 opacity: 0.85;
+                filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
             }
 
             100% {
                 transform: translate3d(135%, -12%, 0) rotate(18deg) scale(0.92);
                 opacity: 0;
+                filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.15));
             }
         }
 
@@ -126,7 +134,6 @@
             height: 100%;
             padding: 0;
             border: 0;
-            background: transparent;
             cursor: pointer;
         }
 
@@ -151,12 +158,8 @@
             gap: clamp(20px, 4vw, 40px);
             align-items: start;
             padding: clamp(16px, 3vw, 28px);
-            border-radius: calc(var(--nsk-radius) + 6px);
-            background: var(--nsk-glass);
-            border: 1px solid var(--nsk-glass-border);
-            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(18px) saturate(135%);
-            -webkit-backdrop-filter: blur(18px) saturate(135%);
+            border: none;
+            box-shadow: none;
         }
 
         .nsk-detail[hidden] {
@@ -169,8 +172,7 @@
             border-radius: var(--nsk-radius);
             overflow: hidden;
             border: 1px solid var(--nsk-gold);
-            background: var(--nsk-glass-strong);
-            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.38);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
         }
 
         .nsk-detail__img {
@@ -195,22 +197,20 @@
             width: 40px;
             height: 40px;
             border-radius: 999px;
-            border: 1px solid var(--nsk-glass-border);
-            background: rgba(12, 12, 14, 0.62);
+            border: 1px solid var(--nsk-gold-soft);
+            background: transparent;
             color: var(--nsk-ink);
             font-size: 1.15rem;
             line-height: 1;
             display: grid;
             place-items: center;
             cursor: pointer;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+            transition: border-color 0.2s ease, transform 0.2s ease;
         }
 
         .nsk-arrow:hover {
             border-color: var(--nsk-gold);
-            background: rgba(212, 175, 55, 0.2);
             transform: translateY(-50%) scale(1.06);
         }
 
@@ -256,33 +256,28 @@
             font-size: 0.92rem;
             font-weight: 600;
             text-decoration: none;
+            background: transparent;
             cursor: pointer;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+            transition: border-color 0.25s ease, transform 0.25s ease;
         }
 
         .nsk-back,
         .nsk-sound {
-            border: 1px solid var(--nsk-glass-border);
-            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--nsk-gold-soft);
             color: var(--nsk-ink);
         }
 
         .nsk-back:hover,
         .nsk-sound:hover {
             border-color: var(--nsk-gold);
-            background: rgba(255, 255, 255, 0.12);
         }
 
         .nsk-buy {
             border: 1px solid var(--nsk-gold);
-            background: rgba(212, 175, 55, 0.16);
             color: var(--nsk-gold);
         }
 
         .nsk-buy:hover {
-            background: rgba(212, 175, 55, 0.26);
             transform: translateY(-1px);
         }
 
@@ -292,6 +287,7 @@
             letter-spacing: 0.14em;
             text-transform: uppercase;
             color: var(--nsk-gold);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
         }
 
         .nsk-detail__title {
@@ -299,6 +295,7 @@
             font-size: clamp(1.6rem, 3vw, 2.3rem);
             line-height: 1.15;
             text-wrap: balance;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
         }
 
         .nsk-detail__desc {
@@ -306,6 +303,7 @@
             color: var(--nsk-muted);
             line-height: 1.65;
             max-width: 56ch;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
         }
 
         .nsk-creator-link {
@@ -331,8 +329,8 @@
             padding: 6px 12px;
             border-radius: 999px;
             font-size: 0.85rem;
-            border: 1px solid var(--nsk-glass-border);
-            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--nsk-gold-soft);
+            background: transparent;
             color: var(--nsk-ink);
         }
 
@@ -340,6 +338,7 @@
             font-size: 0.82rem;
             color: var(--nsk-muted);
             margin-left: auto;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
         }
 
         .nsk-status {
@@ -348,9 +347,7 @@
             border-radius: var(--nsk-radius);
             font-size: 0.95rem;
             color: var(--nsk-muted);
-            background: var(--nsk-glass);
-            border: 1px solid var(--nsk-glass-border);
-            backdrop-filter: blur(12px);
+            background: transparent;
             text-align: center;
         }
 
@@ -536,13 +533,7 @@
             osc.stop(now + 0.075);
         }
 
-        window.addEventListener(
-            "pointerdown",
-            () => {
-                ensureAudio();
-            },
-            { passive: true }
-        );
+        window.addEventListener("pointerdown", () => ensureAudio(), { passive: true });
 
         soundBtn.addEventListener("click", async () => {
             soundEnabled = !soundEnabled;
@@ -723,19 +714,20 @@
             if (sourceImg) sourceImg.style.viewTransitionName = "nsk-active-media";
             detailImg.style.viewTransitionName = "nsk-active-media";
 
+            deckEl.classList.remove("is-blank");
             deckEl.hidden = true;
             detailEl.hidden = false;
         }
 
         function applyDeckState() {
             clearTransitionNames();
+            clearOutgoingCards();
             const pos = order.indexOf(currentItemIndex);
             if (pos > 0) {
                 order = [...order.slice(pos), ...order.slice(0, pos)];
             }
-            renderActiveCard();
-            const activeImg = deckEl.querySelector(".nsk-card[data-depth='0'] .nsk-card__img");
-            if (activeImg) activeImg.style.viewTransitionName = "nsk-active-media";
+            deckEl.innerHTML = "";
+            deckEl.classList.add("is-blank");
             detailEl.hidden = true;
             deckEl.hidden = false;
         }
@@ -802,11 +794,13 @@
         async function closeDetail() {
             if (isTransitioning || detailEl.hidden) return;
             await playTapClick(390);
-            const openerBtn = deckEl.querySelector(".nsk-card[data-depth='0'] .nsk-card__btn");
             isDetailOpen = false;
             runTransition(
                 () => applyDeckState(),
                 () => {
+                    renderActiveCard();
+                    deckEl.classList.remove("is-blank");
+                    const openerBtn = deckEl.querySelector(".nsk-card[data-depth='0'] .nsk-card__btn");
                     openerBtn?.focus();
                     startAutoShuffle();
                 }
