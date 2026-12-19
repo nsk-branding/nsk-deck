@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NSK Fashion — Deck</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312100e'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23d4af37' stroke-width='2.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,-apple-system,sans-serif' font-size='21' font-weight='800' letter-spacing='1' fill='%23f3d478'%3ENSK%3C/text%3E%3C/svg%3E" />
+
+    <style>
+        :root {
+            --nsk-gold: #d4af37;
+            --nsk-gold-soft: rgba(212, 175, 55, 0.45);
+            --nsk-ink: #f8f5ee;
+            --nsk-muted: rgba(248, 245, 238, 0.85);
+            --nsk-radius: 18px;
+            --nsk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+            /* Valores base compartidos (otras páginas mantienen su tamaño) */
+            --nsk-deck-max: 360px;
+            --nsk-deck-vw: 88vw;
+            --nsk-detail-media-min: 250px;
+            --nsk-detail-media-max: 400px;
+        }
+
+        /* Sobrescritura para esta página: mazo más chico + detalle al 50% */
+        :root {
+            --nsk-deck-max: 180px;
+            --nsk-deck-vw: 44vw;
+            --nsk-detail-media-min: 125px;
+            --nsk-detail-media-max: 200px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body,
+        .nsk-app,
+        .nsk-deck,
+        .nsk-card,
+        .nsk-card__btn,
+        .nsk-detail,
+        .nsk-detail__media,
+        .nsk-detail__body {
+            background: transparent !important;
+            background-color: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            color: var(--nsk-ink);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        ::view-transition-group(root),
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            background: transparent !important;
+            animation: none !important;
+        }
+
+        .nsk-app {
+            width: 100%;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: clamp(12px, 3vw, 32px);
+        }
+
+        .nsk-deck {
+            position: relative;
+            width: min(var(--nsk-deck-max), var(--nsk-deck-vw));
+            aspect-ratio: 3 / 5;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            perspective: 1200px;
+        }
+
+        .nsk-deck[hidden],
+        .nsk-deck.is-blank .nsk-card {
+            display: none !important;
+        }
+
+        .nsk-card {
+            display: none;
+            position: absolute;
+            inset: 0;
+            max-width: var(--nsk-deck-max);
+            border-radius: var(--nsk-radius);
+            overflow: hidden;
+            border: none;
+            transform-origin: 70% 90%;
+            backface-visibility: hidden;
+            will-change: transform, opacity, filter;
+            filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.58));
+        }
+
+        .nsk-card[data-depth="0"] {
+            display: block;
+            z-index: 4;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.62));
+        }
+
+        .nsk-card.is-shuffling-out {
+            display: block;
+            z-index: 5;
+            pointer-events: none;
+            animation: nsk-deck-deal 0.62s var(--nsk-ease) forwards;
+        }
+
+        @keyframes nsk-deck-deal {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+                opacity: 1;
+                filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.62));
+            }
+
+            65% {
+                transform: translate3d(115%, -8%, 0) rotate(14deg) scale(0.96);
+                opacity: 0.85;
+                filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+            }
+
+            100% {
+                transform: translate3d(135%, -12%, 0) rotate(18deg) scale(0.92);
+                opacity: 0;
+                filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.15));
+            }
+        }
+
+        .nsk-card__btn {
+            display: block;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            cursor: pointer;
+        }
+
+        .nsk-card__btn:focus-visible {
+            outline: 2px solid var(--nsk-gold);
+            outline-offset: 4px;
+            border-radius: var(--nsk-radius);
+        }
+
+        .nsk-card__img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            backface-visibility: hidden;
+        }
+
+        .nsk-detail {
+            width: min(920px, 100%);
+            display: grid;
+            grid-template-columns: minmax(var(--nsk-detail-media-min), var(--nsk-detail-media-max)) 1fr;
+            gap: clamp(20px, 4vw, 40px);
+            align-items: start;
+            padding: clamp(16px, 3vw, 28px);
+            border: none;
+            box-shadow: none;
+        }
+
+        .nsk-detail[hidden] {
+            display: none;
+        }
+
+        .nsk-detail__media {
+            position: relative;
+            margin: 0;
+            border-radius: var(--nsk-radius);
+            overflow: hidden;
+            border: 1px solid var(--nsk-gold);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .nsk-detail__img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 3 / 5;
+            object-fit: cover;
+            backface-visibility: hidden;
+            cursor: zoom-out;
+            transition: opacity 0.22s var(--nsk-ease), transform 0.28s var(--nsk-ease);
+        }
+
+        .nsk-detail__img.is-swapping {
+            opacity: 0.25;
+            transform: scale(0.985);
+        }
+
+        .nsk-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            border: 1px solid var(--nsk-gold-soft);
+            background: transparent;
+            color: var(--nsk-ink);
+            font-size: 1.15rem;
+            line-height: 1;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .nsk-arrow:hover {
+            border-color: var(--nsk-gold);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .nsk-arrow--prev {
+            left: 10px;
+        }
+
+        .nsk-arrow--next {
+            right: 10px;
+        }
+
+        .nsk-detail__body {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 4px 0;
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+            transition:
+                opacity 0.28s ease 0.1s,
+                transform 0.38s var(--nsk-ease) 0.1s;
+        }
+
+        .nsk-detail[hidden] .nsk-detail__body {
+            opacity: 0;
+            transform: translate3d(0, 12px, 0);
+        }
+
+        .nsk-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nsk-back,
+        .nsk-buy,
+        .nsk-sound {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            background: transparent;
+            cursor: pointer;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .nsk-back,
+        .nsk-sound {
+            border: 1px solid var(--nsk-gold-soft);
+            color: var(--nsk-ink);
+        }
+
+        .nsk-back:hover,
+        .nsk-sound:hover {
+            border-color: var(--nsk-gold);
+        }
+
+        .nsk-buy {
+            border: 1px solid var(--nsk-gold);
+            color: var(--nsk-gold);
+        }
+
+        .nsk-buy:hover {
+            transform: translateY(-1px);
+        }
+
+        .nsk-detail__eyebrow {
+            margin: 0;
+            font-size: 0.8rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--nsk-gold);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+        }
+
+        .nsk-detail__title {
+            margin: 0;
+            font-size: clamp(1.6rem, 3vw, 2.3rem);
+            line-height: 1.15;
+            text-wrap: balance;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+        }
+
+        .nsk-detail__desc {
+            margin: 0;
+            color: var(--nsk-muted);
+            line-height: 1.65;
+            max-width: 56ch;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+        }
+
+        .nsk-creator-link {
+            color: var(--nsk-gold);
+            text-decoration: none;
+            border-bottom: 1px solid var(--nsk-gold-soft);
+            padding-bottom: 1px;
+            transition: border-color 0.2s ease;
+        }
+
+        .nsk-creator-link:hover {
+            border-bottom-color: var(--nsk-gold);
+        }
+
+        .nsk-detail__meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nsk-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            border: 1px solid var(--nsk-gold-soft);
+            background: transparent;
+            color: var(--nsk-ink);
+        }
+
+        .nsk-counter {
+            font-size: 0.82rem;
+            color: var(--nsk-muted);
+            margin-left: auto;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+        }
+
+        .nsk-status {
+            margin: 0;
+            padding: 14px 20px;
+            border-radius: var(--nsk-radius);
+            font-size: 0.95rem;
+            color: var(--nsk-muted);
+            background: transparent;
+            text-align: center;
+        }
+
+        ::view-transition-group(nsk-active-media) {
+            animation-duration: 0.38s;
+            animation-timing-function: var(--nsk-ease);
+        }
+
+        ::view-transition-old(nsk-active-media),
+        ::view-transition-new(nsk-active-media) {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            animation-duration: 0.38s;
+            animation-timing-function: var(--nsk-ease);
+        }
+
+        @media (max-width: 760px) {
+            .nsk-detail {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+
+            .nsk-detail__media {
+                width: min(var(--nsk-detail-media-max), 50vw);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .nsk-card,
+            .nsk-detail__body,
+            .nsk-detail__img,
+            .nsk-back,
+            .nsk-buy,
+            .nsk-sound,
+            .nsk-arrow,
+            ::view-transition-group(nsk-active-media),
+            ::view-transition-old(nsk-active-media),
+            ::view-transition-new(nsk-active-media) {
+                transition: none;
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="nsk-app" aria-label="NSK Fashion Deck">
+        <ul class="nsk-deck" id="nskDeck" role="list" aria-live="off"></ul>
+        <p class="nsk-status" id="nskStatus" hidden></p>
+
+        <article class="nsk-detail" id="nskDetail" hidden aria-live="polite">
+            <figure class="nsk-detail__media">
+                <img class="nsk-detail__img" id="detailImg" alt="" decoding="async" title="Click to close" />
+                <button class="nsk-arrow nsk-arrow--prev" type="button" id="prevItemBtn" aria-label="Previous item"
+                    title="Previous item">
+                    ‹
+                </button>
+                <button class="nsk-arrow nsk-arrow--next" type="button" id="nextItemBtn" aria-label="Next item"
+                    title="Next item">
+                    ›
+                </button>
+            </figure>
+
+            <div class="nsk-detail__body">
+                <div class="nsk-actions">
+                    <button class="nsk-back" type="button" id="backBtn">← Back</button>
+                    <button class="nsk-sound" type="button" id="soundBtn" aria-pressed="false">
+                        Sound: On
+                    </button>
+                    <a class="nsk-buy" id="detailBuyLink" target="_blank" rel="noopener noreferrer" hidden>
+                        Buy in Catalog ↗
+                    </a>
+                </div>
+                <p class="nsk-detail__eyebrow" id="detailCollection"></p>
+                <h1 class="nsk-detail__title" id="detailTitle"></h1>
+                <p class="nsk-detail__desc" id="detailDesc">
+                    <a class="nsk-creator-link"
+                        href="https://www.utherverse.com/net/profile/view_profile.aspx?MemberID=92300240"
+                        target="_blank" rel="noopener noreferrer">
+                        Loana_NSK
+                    </a>
+                </p>
+                <div class="nsk-detail__meta" id="detailMeta"></div>
+            </div>
+        </article>
+    </main>
+
+    <script>
+        const SHUFFLE_INTERVAL_MS = 3400;
+        const CREATOR_PROFILE_URL =
+            "https://www.utherverse.com/net/profile/view_profile.aspx?MemberID=92300240";
+
+        const deckEl = document.getElementById("nskDeck");
+        const statusEl = document.getElementById("nskStatus");
+        const detailEl = document.getElementById("nskDetail");
+        const backBtn = document.getElementById("backBtn");
+        const soundBtn = document.getElementById("soundBtn");
+        const prevItemBtn = document.getElementById("prevItemBtn");
+        const nextItemBtn = document.getElementById("nextItemBtn");
+        const detailImg = document.getElementById("detailImg");
+        const detailCollection = document.getElementById("detailCollection");
+        const detailTitle = document.getElementById("detailTitle");
+        const detailDesc = document.getElementById("detailDesc");
+        const detailMeta = document.getElementById("detailMeta");
+        const detailBuyLink = document.getElementById("detailBuyLink");
+
+        let catalogMeta = { brand: "NSK Fashion", defaultCurrency: "Rays", baseFolder: "./assets/images/" };
+        let items = [];
+        let order = [];
+        let currentItemIndex = 0;
+        let autoTimer = null;
+        let isPausedByHover = false;
+        let isDetailOpen = false;
+        let isAnimatingShuffle = false;
+        let isTransitioning = false;
+        let isSwappingDetail = false;
+
+        let audioCtx = null;
+        let noiseBuffer = null;
+        let soundEnabled = true;
+
+        async function ensureAudio() {
+            if (!soundEnabled) return null;
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+                const length = Math.floor(audioCtx.sampleRate * 0.16);
+                noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < length; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.038));
+                }
+            }
+            if (audioCtx.state === "suspended") {
+                try {
+                    await audioCtx.resume();
+                } catch { }
+            }
+            return audioCtx.state === "running" ? audioCtx : null;
+        }
+
+        async function playCardFlick() {
+            const ctx = await ensureAudio();
+            if (!ctx || !noiseBuffer) return;
+            const now = ctx.currentTime;
+
+            const src = ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(1750, now);
+            filter.frequency.exponentialRampToValueAtTime(580, now + 0.13);
+            filter.Q.value = 1.25;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.22, now + 0.014);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(now);
+            src.stop(now + 0.16);
+        }
+
+        async function playTapClick(pitch = 520) {
+            const ctx = await ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(pitch, now);
+            osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, now + 0.06);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.075);
+        }
+
+        window.addEventListener("pointerdown", () => ensureAudio(), { passive: true });
+
+        soundBtn.addEventListener("click", async () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.setAttribute("aria-pressed", String(!soundEnabled));
+            soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+            if (soundEnabled) await playTapClick(640);
+        });
+
+        function normalizeBaseFolder(folder) {
+            const value = typeof folder === "string" && folder.trim() ? folder.trim() : "./assets/images/";
+            return value.endsWith("/") ? value : `${value}/`;
+        }
+
+        function itemSrc(item) {
+            return encodeURI(`${normalizeBaseFolder(catalogMeta.baseFolder)}${item.file}`);
+        }
+
+        function isSafeHttpUrl(url) {
+            try {
+                const parsed = new URL(url, window.location.href);
+                return parsed.protocol === "https:" || parsed.protocol === "http:";
+            } catch {
+                return false;
+            }
+        }
+
+        function showStatus(msg) {
+            statusEl.textContent = msg;
+            statusEl.hidden = false;
+        }
+
+        function clearOutgoingCards() {
+            deckEl.querySelectorAll(".nsk-card.is-shuffling-out").forEach((el) => el.remove());
+            isAnimatingShuffle = false;
+        }
+
+        function buildCard(itemIndex, depth, isOutgoing = false) {
+            const item = items[itemIndex];
+            const li = document.createElement("li");
+            li.className = "nsk-card";
+            li.dataset.index = String(itemIndex);
+            li.dataset.depth = String(depth);
+
+            if (isOutgoing) {
+                li.classList.add("is-shuffling-out");
+                li.addEventListener(
+                    "animationend",
+                    () => {
+                        li.remove();
+                        isAnimatingShuffle = false;
+                    },
+                    { once: true }
+                );
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "nsk-card__btn";
+            btn.setAttribute("aria-label", `Open ${item.title}`);
+
+            const img = document.createElement("img");
+            img.className = "nsk-card__img";
+            img.src = itemSrc(item);
+            img.alt = `${item.title} - ${catalogMeta.brand || "NSK Fashion"}`;
+            img.decoding = "async";
+
+            btn.appendChild(img);
+            if (!isOutgoing) {
+                btn.addEventListener("click", () => openDetail(itemIndex, img));
+            }
+
+            li.appendChild(btn);
+            return li;
+        }
+
+        function renderActiveCard(outgoingIndex = null) {
+            if (!order.length) return;
+            const activeIndex = order[0];
+            const currentCard = deckEl.querySelector(".nsk-card[data-depth='0']");
+
+            if (outgoingIndex !== null && currentCard) {
+                currentCard.dataset.depth = "-1";
+                currentCard.classList.add("is-shuffling-out");
+                currentCard.addEventListener(
+                    "animationend",
+                    () => {
+                        currentCard.remove();
+                        isAnimatingShuffle = false;
+                    },
+                    { once: true }
+                );
+                deckEl.appendChild(buildCard(activeIndex, 0, false));
+                playCardFlick();
+                return;
+            }
+
+            deckEl.innerHTML = "";
+            deckEl.appendChild(buildCard(activeIndex, 0, false));
+        }
+
+        function shuffleNextCard() {
+            if (isDetailOpen || isTransitioning || isPausedByHover || isAnimatingShuffle || order.length < 2) return;
+            isAnimatingShuffle = true;
+            const outgoingIndex = order[0];
+            order = [...order.slice(1), outgoingIndex];
+            renderActiveCard(outgoingIndex);
+        }
+
+        function startAutoShuffle() {
+            stopAutoShuffle();
+            if (isDetailOpen || isPausedByHover || order.length < 2) return;
+            autoTimer = window.setInterval(shuffleNextCard, SHUFFLE_INTERVAL_MS);
+        }
+
+        function stopAutoShuffle() {
+            if (autoTimer !== null) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        }
+
+        function clearTransitionNames() {
+            document.querySelectorAll(".nsk-card__img").forEach((el) => {
+                el.style.viewTransitionName = "";
+            });
+            detailImg.style.viewTransitionName = "";
+        }
+
+        function renderCreatorDescription(customDesc) {
+            detailDesc.innerHTML = "";
+            const link = document.createElement("a");
+            link.className = "nsk-creator-link";
+            link.href = CREATOR_PROFILE_URL;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Loana_NSK";
+            detailDesc.appendChild(link);
+            if (customDesc) {
+                detailDesc.append(` · ${customDesc}`);
+            }
+        }
+
+        function populateDetailData(item, index) {
+            currentItemIndex = index;
+            detailCollection.textContent = `${catalogMeta.brand || "NSK Fashion"} · ${item.collection || "CREATIVE SOLUTIONS"}`;
+            detailTitle.textContent = item.title;
+            renderCreatorDescription(item.description || "");
+            detailImg.src = itemSrc(item);
+            detailImg.alt = item.title;
+
+            const pills = [];
+            if (typeof item.price === "number") {
+                pills.push(`${item.price.toFixed(2)} ${item.currency || catalogMeta.defaultCurrency || "Rays"}`);
+            }
+            if (Array.isArray(item.tags)) pills.push(...item.tags);
+            const counterHtml = `<span class="nsk-counter">${index + 1} / ${items.length}</span>`;
+            detailMeta.innerHTML = pills.map((t) => `<span class="nsk-pill">${t}</span>`).join("") + counterHtml;
+
+            const buyUrl = item.catalogUrl || item.utherverseUrl || "";
+            if (buyUrl && isSafeHttpUrl(buyUrl)) {
+                detailBuyLink.href = buyUrl;
+                detailBuyLink.hidden = false;
+            } else {
+                detailBuyLink.removeAttribute("href");
+                detailBuyLink.hidden = true;
+            }
+
+            const hasMultiple = items.length > 1;
+            prevItemBtn.hidden = !hasMultiple;
+            nextItemBtn.hidden = !hasMultiple;
+        }
+
+        function applyDetailState(item, index, sourceImg) {
+            clearOutgoingCards();
+            clearTransitionNames();
+            populateDetailData(item, index);
+
+            if (sourceImg) sourceImg.style.viewTransitionName = "nsk-active-media";
+            detailImg.style.viewTransitionName = "nsk-active-media";
+
+            deckEl.classList.remove("is-blank");
+            deckEl.hidden = true;
+            detailEl.hidden = false;
+        }
+
+        function applyDeckState() {
+            clearTransitionNames();
+            clearOutgoingCards();
+            const pos = order.indexOf(currentItemIndex);
+            if (pos > 0) {
+                order = [...order.slice(pos), ...order.slice(0, pos)];
+            }
+            deckEl.innerHTML = "";
+            deckEl.classList.add("is-blank");
+            detailEl.hidden = true;
+            deckEl.hidden = false;
+        }
+
+        function runTransition(updateDom, afterFinish) {
+            if (!document.startViewTransition) {
+                updateDom();
+                afterFinish?.();
+                return;
+            }
+            isTransitioning = true;
+            const transition = document.startViewTransition(updateDom);
+            transition.finished.finally(() => {
+                clearTransitionNames();
+                isTransitioning = false;
+                afterFinish?.();
+            });
+        }
+
+        async function openDetail(index, sourceImg) {
+            const item = items[index];
+            if (!item || isTransitioning) return;
+            await playTapClick(560);
+            isDetailOpen = true;
+            stopAutoShuffle();
+
+            const src = itemSrc(item);
+            if (detailImg.src !== src) {
+                detailImg.src = src;
+            }
+            if (typeof detailImg.decode === "function") {
+                try {
+                    await detailImg.decode();
+                } catch { }
+            }
+
+            runTransition(() => applyDetailState(item, index, sourceImg), () => backBtn.focus());
+        }
+
+        async function stepDetail(delta) {
+            if (items.length < 2 || isSwappingDetail || detailEl.hidden) return;
+            isSwappingDetail = true;
+            await playCardFlick();
+
+            const nextIndex = (currentItemIndex + delta + items.length) % items.length;
+            const nextItem = items[nextIndex];
+
+            detailImg.classList.add("is-swapping");
+            const probe = new Image();
+            probe.src = itemSrc(nextItem);
+            if (typeof probe.decode === "function") {
+                try {
+                    await probe.decode();
+                } catch { }
+            }
+
+            populateDetailData(nextItem, nextIndex);
+            requestAnimationFrame(() => {
+                detailImg.classList.remove("is-swapping");
+                isSwappingDetail = false;
+            });
+        }
+
+        async function closeDetail() {
+            if (isTransitioning || detailEl.hidden) return;
+            await playTapClick(390);
+            isDetailOpen = false;
+            runTransition(
+                () => applyDeckState(),
+                () => {
+                    renderActiveCard();
+                    deckEl.classList.remove("is-blank");
+                    const openerBtn = deckEl.querySelector(".nsk-card[data-depth='0'] .nsk-card__btn");
+                    openerBtn?.focus();
+                    startAutoShuffle();
+                }
+            );
+        }
+
+        deckEl.addEventListener("pointerenter", () => {
+            isPausedByHover = true;
+            stopAutoShuffle();
+        });
+
+        deckEl.addEventListener("pointerleave", () => {
+            isPausedByHover = false;
+            startAutoShuffle();
+        });
+
+        prevItemBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            stepDetail(-1);
+        });
+
+        nextItemBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            stepDetail(1);
+        });
+
+        detailImg.addEventListener("click", closeDetail);
+        backBtn.addEventListener("click", closeDetail);
+
+        document.addEventListener("keydown", (e) => {
+            if (detailEl.hidden) return;
+            if (e.key === "Escape") closeDetail();
+            if (e.key === "ArrowLeft") stepDetail(-1);
+            if (e.key === "ArrowRight") stepDetail(1);
+        });
+
+        async function init() {
+            try {
+                const res = await fetch("./catalogo.json", { cache: "no-store" });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                catalogMeta = { ...catalogMeta, ...data };
+                items = (Array.isArray(data.items) ? data.items : []).filter(
+                    (it) => it && it.inStock !== false && it.file
+                );
+                order = items.map((_, i) => i);
+
+                if (!order.length) {
+                    showStatus("No items available in catalogo.json.");
+                    return;
+                }
+
+                renderActiveCard();
+                startAutoShuffle();
+            } catch (err) {
+                showStatus(`Failed to load catalogo.json: ${err.message}`);
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
